@@ -48,6 +48,7 @@
                 </div>
                 <div class="user-profile-wrap__block">
                     <form action="<?php zype_url('device_link') ?>/submit/" class="user-form nice-form" method="post">
+                        <?php zype_consumer_nonce_field('device_link'); ?>
                         <div class="success-section"></div>
                         <div class="error-section"></div>
                         <div class="field-section">

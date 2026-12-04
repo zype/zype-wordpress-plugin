@@ -71,6 +71,7 @@
                                     <br>
                                     <p>
                                     <form action="<?php zype_url('profile'); ?>/subscription/change/" method="post">
+                                        <?php zype_consumer_nonce_field('change_subscription'); ?>
                                         <div class="field-section">
                                             <div class="zype_flash_messages"></div>
                                             <input type="hidden" name="subscription_id"

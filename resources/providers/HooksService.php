@@ -185,6 +185,12 @@ class HooksService extends ServiceProvider
 
     public function update_profile()
     {
+        if (!zype_verify_consumer_nonce('update_profile')) {
+            zype_flash_message('error', 'Your session has expired. Please try again.');
+            wp_redirect(home_url($this->options['profile_url']));
+            exit;
+        }
+
         $za = new Auth;
         $consumer_id = $za->get_consumer_id();
         $access_token = $za->get_access_token();
@@ -218,6 +224,15 @@ class HooksService extends ServiceProvider
 
     public function update_password()
     {
+        if (!zype_verify_consumer_nonce('update_password')) {
+            echo json_encode(
+                array(
+                    'errors' => ['Your session has expired. Please refresh the page and try again.'],
+                )
+            );
+            exit();
+        }
+
         $current_password = $this->request->validate('current_password', ['textfield']);
         $new_password_raw = $this->request->validate('new_password', ['textfield']);
         $new_password_confirmation_raw = $this->request->validate('new_password_confirmation', ['textfield']);
