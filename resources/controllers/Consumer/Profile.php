@@ -316,6 +316,12 @@ class Profile extends Base
 
     public function change_subscription()
     {
+        if (!zype_verify_consumer_nonce('change_subscription')) {
+            zype_flash_message('error', 'Your session has expired. Please try again.');
+            wp_redirect(get_zype_url('profile') . '/subscription/');
+            die();
+        }
+
         $za = new \ZypeMedia\Services\Auth;
         $consumer_id = $za->get_consumer_id();
         $email = $za->get_email();
@@ -364,6 +370,12 @@ class Profile extends Base
         $zd['subscription'] = $subscription;
 
         if ($this->request->validate('subscription_id', ['textfield'])) {
+            if (!zype_verify_consumer_nonce('cancel_subscription')) {
+                zype_flash_message('error', 'Your session has expired. Please try again.');
+                wp_redirect(get_zype_url('profile') . '/subscription/cancel/');
+                die();
+            }
+
             $this->do_cancel_subscription($subscription);
         }
 
@@ -420,6 +432,12 @@ class Profile extends Base
 
     public function change_credit_card_submit()
     {
+        if (!zype_verify_consumer_nonce('change_credit_card')) {
+            zype_flash_message('error', 'Your session has expired. Please try again.');
+            wp_redirect(get_zype_url('profile') . '/change-credit-card/');
+            die();
+        }
+
         $za = new \ZypeMedia\Services\Auth;
         $consumer_id = $za->get_consumer_id();
 
@@ -463,6 +481,12 @@ class Profile extends Base
 
     public function device_link_submit()
     {
+        if (!zype_verify_consumer_nonce('device_link')) {
+            zype_flash_message('error', 'Your session has expired. Please try again.');
+            wp_redirect(get_zype_url('device_link') . '/');
+            die();
+        }
+
         $za = new \ZypeMedia\Services\Auth;
         $consumer_id = $za->get_consumer_id();
         $pin = $this->request->validate('pin', ['textfield']);

@@ -50,6 +50,7 @@
                     <form action="<?php echo admin_url('admin-ajax.php'); ?>" class="user-form nice-form validate-form"
                           method="post">
                         <input type="hidden" name="action" value="zype_update_profile">
+                        <?php zype_consumer_nonce_field('update_profile'); ?>
                         <div class="success-section"></div>
                         <div class="error-section"></div>
                         <div class="field-section">

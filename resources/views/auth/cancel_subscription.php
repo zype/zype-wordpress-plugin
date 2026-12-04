@@ -21,6 +21,7 @@
                         If you're still determined to cancel, click the button below.
                     </p>
                     <form action="<?php zype_url('profile'); ?>/subscription/cancel/" method="post">
+                        <?php zype_consumer_nonce_field('cancel_subscription'); ?>
                         <input type="hidden" name="subscription_id" value="<?php echo $zd['subscription']->_id; ?>">
                         <input type="submit" class="btn btn-primary user-profile-wrap__button zype-custom-button"
                                value="Cancel Subscription"

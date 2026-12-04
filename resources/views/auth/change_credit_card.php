@@ -54,6 +54,7 @@
                                 <p class="request-error" style='color: red'></p>
                                 <input name="type" type="hidden" value="stripe">
                                 <input name="stripe_card_token" type="hidden">
+                                <?php zype_consumer_nonce_field('change_credit_card'); ?>
                                 <div id="stripe-form">
                                     <p class="form-group required-row zype-input-wrap">
                                         <input type="text"

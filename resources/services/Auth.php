@@ -32,11 +32,45 @@ class Auth extends Component
         $cookie_e = JWT::encode($cookie_d, Config::get('zype.cookie_key'));
 
         if ($send_header) {
-            setcookie('zype_wp', $cookie_e, self::cookie_time(), "/");
+            self::set_auth_cookie($cookie_e, self::cookie_time());
         }
 
         self::$request->cookies->set('zype_wp', $cookie_e);
         self::$cookie = $cookie_e;
+    }
+
+    /**
+     * Set the zype_wp session cookie with HttpOnly and SameSite=Lax, and Secure
+     * when the site is served over HTTPS. setcookie() only accepts SameSite from
+     * PHP 7.3, so older versions get the header written directly.
+     */
+    private static function set_auth_cookie($value, $expires)
+    {
+        $expires = $expires ? (int) $expires : 0;
+        $secure = is_ssl();
+
+        if (PHP_VERSION_ID >= 70300) {
+            setcookie('zype_wp', $value, [
+                'expires' => $expires,
+                'path' => '/',
+                'secure' => $secure,
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+
+            return;
+        }
+
+        $cookie = 'zype_wp=' . rawurlencode($value) . '; path=/';
+        if ($expires) {
+            $cookie .= '; expires=' . gmdate('D, d M Y H:i:s', $expires) . ' GMT';
+        }
+        if ($secure) {
+            $cookie .= '; Secure';
+        }
+        $cookie .= '; HttpOnly; SameSite=Lax';
+
+        header('Set-Cookie: ' . $cookie, false);
     }
 
     private static function cookie_time()
@@ -167,7 +201,7 @@ class Auth extends Component
 
     public static function logout()
     {
-        setcookie('zype_wp', null, strtotime('-1 day'), '/');
+        self::set_auth_cookie('', strtotime('-1 day'));
         self::$request->cookies->set('zype_wp', null);
         self::$cookie = null;
     }

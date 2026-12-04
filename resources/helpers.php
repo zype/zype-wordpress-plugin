@@ -690,6 +690,47 @@ function zypeRequest() {
     return $request;
 }
 
+/*
+ * CSRF protection for consumer (Zype account) forms.
+ *
+ * Zype consumers are not WordPress users, so to WordPress every consumer is
+ * user 0 and would receive the same nonce as any anonymous visitor. Bind the
+ * nonce to the signed-in Zype consumer instead, so that a nonce issued to one
+ * consumer (or to an attacker) is not valid for another.
+ */
+add_filter('nonce_user_logged_out', function ($uid, $action = -1) {
+    if (is_string($action) && strpos($action, 'zype_consumer_') === 0) {
+        $consumer_id = (new \ZypeMedia\Services\Auth())->get_consumer_id();
+        if ($consumer_id) {
+            return 'zype_consumer:' . $consumer_id;
+        }
+    }
+
+    return $uid;
+}, 10, 2);
+
+function zype_consumer_nonce_field($action)
+{
+    wp_nonce_field('zype_consumer_' . $action, '_zype_nonce');
+}
+
+/*
+ * State-changing consumer actions are POST-only, and the nonce is read from the
+ * POST body only, so a link or a query string can never trigger them.
+ */
+function zype_verify_consumer_nonce($action)
+{
+    $request = zypeRequest();
+
+    if (!$request->isMethod('POST')) {
+        return false;
+    }
+
+    $nonce = $request->sanitize($request->request->get('_zype_nonce'), ['textfield']);
+
+    return $nonce && wp_verify_nonce($nonce, 'zype_consumer_' . $action) !== false;
+}
+
 add_action( 'phpmailer_init', 'fix_my_email_return_path' );
 
 function fix_my_email_return_path($phpmailer) {
